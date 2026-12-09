@@ -428,14 +428,22 @@ auth.onAuthStateChanged(async user=>{
 async function createFamily(){
  try{
   const ref=db.collection("families").doc(currentUser.uid);
+
   await ref.set({
    ownerUid:currentUser.uid,
-   members:[currentUser.uid],
-   createdAt:serverTime(),
+   members:arrayUnion(currentUser.uid),
    updatedAt:serverTime()
-  });
-  await activateFamily(currentUser.uid);
- }catch(e){msg("setupMessage",friendlyError(e))}
+  },{merge:true});
+
+  const ok=await activateFamily(currentUser.uid);
+
+  if(!ok){
+   msg("setupMessage","Family activate nahi hui. Family membership check karo.");
+  }
+
+ }catch(e){
+  msg("setupMessage",friendlyError(e));
+ }
 }
 
 async function joinFamily(){
