@@ -333,45 +333,78 @@ hr{border:0;border-top:1px solid #293b59;margin:16px 0}
 </section>
 
 <section class="page" id="family">
- <h2>Family & Settings</h2>
+
+ <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+  <h2 style="margin:0">Family & Settings</h2>
+  <img src="settings.png.jpeg" style="width:55px;height:55px;object-fit:contain" alt="Settings">
+ </div>
+
  <div class="neon-card">
-  <h3>Family Workspace</h3>
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+   <img src="home.png.jpeg" style="width:38px;height:38px;object-fit:contain" alt="Family">
+   <h3 style="margin:0">Family Workspace</h3>
+  </div>
+
   <p class="note">Family ID ko sirf trusted family members ke sath share karo.</p>
+
   <div class="muted">Your Family ID</div>
   <p id="familyCode" style="overflow-wrap:anywhere;color:#00eaff;font-size:13px"></p>
-  <button class="btn secondary full" onclick="copyFamily()">COPY FAMILY ID</button>
+
+  <button class="btn secondary full" onclick="copyFamily()">📋 COPY FAMILY ID</button>
+
   <hr>
+
   <div class="field">
    <label>Add family member using their Firebase User UID</label>
    <input id="memberUid" placeholder="Enter member's User UID">
   </div>
-  <button class="btn full" onclick="addMember()">ADD MEMBER</button>
+
+  <button class="btn full" onclick="addMember()">👨‍👩‍👧 ADD MEMBER</button>
   <p class="note" id="familyMessage"></p>
+
   <hr>
+
   <div class="muted">Your account UID</div>
   <p id="userUid" style="overflow-wrap:anywhere;font-size:11px"></p>
+
   <div class="muted">Login Email</div>
   <p id="userEmail"></p>
  </div>
+
  <div class="neon-card" style="margin-top:13px">
-  <h3>Backup & Restore</h3>
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+   <img src="savings.png.jpeg" style="width:38px;height:38px;object-fit:contain" alt="Backup">
+   <h3 style="margin:0">Backup & Restore</h3>
+  </div>
+
   <p class="note">Apne tamam records ka JSON backup download kar sakte ho.</p>
-  <button class="btn secondary full" onclick="backupData()">DOWNLOAD BACKUP</button>
+
+  <button class="btn secondary full" onclick="backupData()">📥 DOWNLOAD BACKUP</button>
+
   <div class="field" style="margin-top:14px">
    <label>Restore a previous backup</label>
    <input type="file" id="restoreFile" accept=".json,application/json">
   </div>
-  <button class="btn secondary full" onclick="restoreData()">RESTORE BACKUP</button>
- </div>
- <div class="neon-card" style="margin-top:13px">
-  <h3>Notifications</h3>
-  <p class="note">Due qist reminders ke liye notification permission dein. Browser mein reminders app open hone par check honge.</p>
-  <button class="btn secondary full" onclick="enableNotifications()">ENABLE NOTIFICATIONS</button>
-  <hr>
-  <button class="btn danger full" onclick="logout()">LOG OUT</button>
- </div>
-</section>
 
+  <button class="btn secondary full" onclick="restoreData()">♻️ RESTORE BACKUP</button>
+ </div>
+
+ <div class="neon-card" style="margin-top:13px">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+   <img src="settings.png.jpeg" style="width:38px;height:38px;object-fit:contain" alt="Notifications">
+   <h3 style="margin:0">Notifications</h3>
+  </div>
+
+  <p class="note">Due qist reminders ke liye notification permission dein. Browser mein reminders app open hone par check honge.</p>
+
+  <button class="btn secondary full" onclick="enableNotifications()">🔔 ENABLE NOTIFICATIONS</button>
+
+  <hr>
+
+  <button class="btn danger full" onclick="logout()">🚪 LOG OUT</button>
+ </div>
+
+</section>
 </main>
 
 <nav class="nav" id="bottomNav">
