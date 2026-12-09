@@ -299,17 +299,37 @@ hr{border:0;border-top:1px solid #293b59;margin:16px 0}
 </section>
 
 <section class="page" id="reports">
- <h2>Reports & Analysis</h2>
- <div class="neon-card">
-  <div class="field"><label>Report Month</label><input type="month" id="reportMonth"></div>
-  <div id="reportSummary"></div>
-  <button class="btn full" onclick="exportPDF()">DOWNLOAD PDF REPORT</button>
-  <button class="btn secondary full" onclick="exportCSV()">DOWNLOAD CSV</button>
+
+ <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+  <h2 style="margin:0">Reports & Analysis</h2>
+  <img src="reports.png.jpeg" style="width:55px;height:55px;object-fit:contain" alt="Reports">
  </div>
+
+ <div class="neon-card">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:15px">
+   <img src="reports.png.jpeg" style="width:38px;height:38px;object-fit:contain" alt="Analysis">
+   <h3 style="margin:0">Monthly Report</h3>
+  </div>
+
+  <div class="field">
+   <label>Report Month</label>
+   <input type="month" id="reportMonth">
+  </div>
+
+  <div id="reportSummary"></div>
+
+  <button class="btn full" onclick="exportPDF()">📄 DOWNLOAD PDF REPORT</button>
+  <button class="btn secondary full" onclick="exportCSV()">📊 DOWNLOAD CSV</button>
+ </div>
+
  <div class="neon-card" style="margin-top:13px">
-  <h3>Yearly Summary</h3>
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+   <img src="savings.png.jpeg" style="width:38px;height:38px;object-fit:contain" alt="Yearly Summary">
+   <h3 style="margin:0">Yearly Summary</h3>
+  </div>
   <div id="yearSummary" class="note"></div>
  </div>
+
 </section>
 
 <section class="page" id="family">
