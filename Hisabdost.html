@@ -193,29 +193,53 @@ hr{border:0;border-top:1px solid #293b59;margin:16px 0}
 </section>
 
 <section class="page" id="add">
- <h2>Add New Entry</h2>
+ <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+  <h2 style="margin:0">Add New Entry</h2>
+  <div style="display:flex;gap:8px">
+   <img src="exp.png.jpeg" style="width:42px;height:42px;object-fit:contain" alt="Expense">
+   <img src="income.png.jpeg" style="width:42px;height:42px;object-fit:contain" alt="Income">
+  </div>
+ </div>
+
  <div class="neon-card form-card">
-  <div class="field"><label>Entry Type</label>
+  <div class="field">
+   <label>Entry Type</label>
    <select id="entryType">
     <option value="expense">💸 Daily Expense</option>
     <option value="income">💰 Income / Salary</option>
    </select>
   </div>
-  <div class="field"><label>Description</label>
+
+  <div class="field">
+   <label>Description</label>
    <input id="entryTitle" placeholder="e.g. Petrol, Salary, Grocery">
   </div>
-  <div class="field"><label>Category</label>
+
+  <div class="field">
+   <label>Category</label>
    <select id="entryCategory">
-    <option>General</option><option>Food</option><option>Petrol / Transport</option>
-    <option>House Bills</option><option>Shopping</option><option>Medical</option>
-    <option>Salary</option><option>Other</option>
+    <option>General</option>
+    <option>Food</option>
+    <option>Petrol / Transport</option>
+    <option>House Bills</option>
+    <option>Shopping</option>
+    <option>Medical</option>
+    <option>Salary</option>
+    <option>Other</option>
    </select>
   </div>
-  <div class="field"><label>Amount (Rs.)</label>
+
+  <div class="field">
+   <label>Amount (Rs.)</label>
    <input id="entryAmount" type="number" min="1" placeholder="Enter amount">
   </div>
-  <div class="field"><label>Date</label><input id="entryDate" type="date"></div>
-  <button class="btn full" onclick="addEntry()">SAVE ENTRY</button>
+
+  <div class="field">
+   <label>Date</label>
+   <input id="entryDate" type="date">
+  </div>
+
+  <button class="btn full" onclick="addEntry()">💾 SAVE ENTRY</button>
  </div>
 </section>
 
