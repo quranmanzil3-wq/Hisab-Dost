@@ -244,27 +244,50 @@ hr{border:0;border-top:1px solid #293b59;margin:16px 0}
 </section>
 
 <section class="page" id="qists">
- <h2>Qist Manager</h2>
+
+ <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+  <h2 style="margin:0">Qist Manager</h2>
+  <img src="installments.png.jpeg" style="width:55px;height:55px;object-fit:contain" alt="Installments">
+ </div>
+
  <div class="neon-card form-card">
-  <h3>＋ Add New Qist</h3>
-  <div class="field"><label>Qist Name</label>
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:15px">
+   <img src="installments.png.jpeg" style="width:38px;height:38px;object-fit:contain" alt="Qist">
+   <h3 style="margin:0">＋ Add New Qist</h3>
+  </div>
+
+  <div class="field">
+   <label>Qist Name</label>
    <input id="qName" placeholder="Honda CD 70 / Kameti">
   </div>
-  <div class="field"><label>Total Amount (Rs.)</label>
+
+  <div class="field">
+   <label>Total Amount (Rs.)</label>
    <input id="qTotal" type="number" min="1" placeholder="Total qist amount">
   </div>
-  <div class="field"><label>Monthly Installment (Rs.)</label>
+
+  <div class="field">
+   <label>Monthly Installment (Rs.)</label>
    <input id="qMonthly" type="number" min="1" placeholder="Monthly payment">
   </div>
-  <div class="field"><label>First / Next Due Date</label>
+
+  <div class="field">
+   <label>First / Next Due Date</label>
    <input id="qDue" type="date">
   </div>
-  <button class="btn full" onclick="addQist()">SAVE QIST</button>
- </div>
- <div class="section-head"><h2>My Installments</h2></div>
- <div class="neon-card" id="qistList"><div class="empty">No qistein added yet.</div></div>
-</section>
 
+  <button class="btn full" onclick="addQist()">💾 SAVE QIST</button>
+ </div>
+
+ <div class="section-head">
+  <h2>My Installments</h2>
+ </div>
+
+ <div class="neon-card" id="qistList">
+  <div class="empty">No qistein added yet.</div>
+ </div>
+
+</section>
 <section class="page" id="transactions">
  <h2>All Transactions</h2>
  <div class="neon-card">
