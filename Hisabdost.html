@@ -412,7 +412,7 @@ auth.onAuthStateChanged(async user=>{
  showOnly("setupScreen");
  msg("setupMessage","Checking your family workspace...");
  try{
-  const saved=localStorage.getItem("hd_family_"+user.uid);
+  const saved=safeStorageGet("hd_family_"+user.uid);
   if(saved){
    const ok=await activateFamily(saved);
    if(ok)return;
@@ -464,7 +464,7 @@ async function activateFamily(id){
  return false;
 }
   familyId=id;familyData=data;
-  localStorage.setItem("hd_family_"+currentUser.uid,id);
+  safeStorageSet("hd_family_"+currentUser.uid,id);
   $("familyCode").textContent=id;
   showOnly("appScreen");
   $("headerDate").textContent=new Date().toLocaleDateString("en-PK",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
@@ -803,7 +803,21 @@ function go(id,btn){
  if(id==="transactions")renderTransactions();
  window.scrollTo({top:0,behavior:"smooth"});
 }
+function safeStorageGet(key){
+  try{
+    return window.localStorage ? localStorage.getItem(key) : null;
+  }catch(e){
+    return null;
+  }
+}
 
+function safeStorageSet(key,value){
+  try{
+    if(window.localStorage){
+      localStorage.setItem(key,value);
+    }
+  }catch(e){}
+}
 $("entryDate").value=localDate();
 $("qDue").value=localDate();
 $("reportMonth").value=localDate().slice(0,7);
