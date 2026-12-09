@@ -473,7 +473,7 @@ async function activateFamily(id){
     renderAll();
    },e=>alert("Cloud sync error: "+friendlyError(e)));
   return true;
- }catch(e){return false}
+ }catch(e){alert("Family activation error: "+friendlyError(e));return false}
 }
 
 function recordsRef(){
