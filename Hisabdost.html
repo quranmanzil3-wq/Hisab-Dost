@@ -502,7 +502,6 @@ async function logout(){
  await auth.signOut();
  showOnly("authScreen");
 }
-
 auth.onAuthStateChanged(async user=>{
  if(!user){
   showOnly("authScreen");
@@ -518,35 +517,11 @@ auth.onAuthStateChanged(async user=>{
  msg("setupMessage","Checking your family workspace...");
 
  try{
-  const matches=await db.collection("families")
-   .where("members","array-contains",user.uid)
-   .get();
+  const profileSnap=await db.collection("users").doc(user.uid).get();
+  const profile=profileSnap.exists ? profileSnap.data() : {};
 
-  const joined=matches.docs.filter(d=>d.id!==user.uid);
-
-  if(joined.length===1){
-   const ok=await activateFamily(joined[0].id);
-   if(ok)return;
-  }
-
-  if(joined.length>1){
-   msg("setupMessage","Multiple joined families found. Please check family membership.");
-   return;
-  }
-
-  const own=await db.collection("families").doc(user.uid).get();
-
-  if(own.exists){
-   const data=own.data();
-   if(Array.isArray(data.members)&&data.members.includes(user.uid)){
-    const ok=await activateFamily(user.uid);
-    if(ok)return;
-   }
-  }
-
-  const saved=safeStorageGet("hd_family_"+user.uid);
-  if(saved){
-   const ok=await activateFamily(saved);
+  if(profile.familyId){
+   const ok=await activateFamily(profile.familyId);
    if(ok)return;
   }
 
@@ -589,28 +564,52 @@ async function activateFamily(id){
  try{
   const ref=db.collection("families").doc(id);
   const snap=await ref.get();
+
   if(!snap.exists)return false;
+
   const data=snap.data();
+
   if(!Array.isArray(data.members)||!data.members.includes(currentUser.uid)){
- alert("Debug UID: "+currentUser.uid+"\nMembers: "+JSON.stringify(data.members));
- return false;
-}
-  familyId=id;familyData=data;
+   return false;
+  }
+
+  // Save this Family ID in the user's own profile
+  await db.collection("users").doc(currentUser.uid).set({
+   familyId:id,
+   updatedAt:serverTime()
+  },{merge:true});
+
+  familyId=id;
+  familyData=data;
+
   safeStorageSet("hd_family_"+currentUser.uid,id);
+
   $("familyCode").textContent=id;
   showOnly("appScreen");
-  $("headerDate").textContent=new Date().toLocaleDateString("en-PK",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+
+  $("headerDate").textContent=new Date().toLocaleDateString("en-PK",{
+   weekday:"long",
+   day:"numeric",
+   month:"long",
+   year:"numeric"
+  });
+
   if(unsubscribeRecords)unsubscribeRecords();
+
   unsubscribeRecords=db.collection("families").doc(id).collection("records")
    .onSnapshot(snapshot=>{
     records=snapshot.docs.map(d=>({id:d.id,...d.data()}));
     records.sort((a,b)=>(b.date||"").localeCompare(a.date||""));
     renderAll();
    },e=>alert("Cloud sync error: "+friendlyError(e)));
-  return true;
- }catch(e){alert("Family activation error: "+friendlyError(e));return false}
-}
 
+  return true;
+
+ }catch(e){
+  alert("Family activation error: "+friendlyError(e));
+  return false;
+ }
+}
 function recordsRef(){
  if(!familyId)throw new Error("Family workspace not ready.");
  return db.collection("families").doc(familyId).collection("records");
