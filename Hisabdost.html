@@ -504,27 +504,59 @@ async function logout(){
 }
 
 auth.onAuthStateChanged(async user=>{
- if(!user){showOnly("authScreen");return}
+ if(!user){
+  showOnly("authScreen");
+  return;
+ }
+
  currentUser=user;
  $("avatar").textContent=(user.email||"HD").slice(0,1).toUpperCase();
  $("userUid").textContent=user.uid;
  $("userEmail").textContent=user.email||"";
+
  showOnly("setupScreen");
  msg("setupMessage","Checking your family workspace...");
+
  try{
+  const matches=await db.collection("families")
+   .where("members","array-contains",user.uid)
+   .get();
+
+  const joined=matches.docs.filter(d=>d.id!==user.uid);
+
+  if(joined.length===1){
+   const ok=await activateFamily(joined[0].id);
+   if(ok)return;
+  }
+
+  if(joined.length>1){
+   msg("setupMessage","Multiple joined families found. Please check family membership.");
+   return;
+  }
+
+  const own=await db.collection("families").doc(user.uid).get();
+
+  if(own.exists){
+   const data=own.data();
+   if(Array.isArray(data.members)&&data.members.includes(user.uid)){
+    const ok=await activateFamily(user.uid);
+    if(ok)return;
+   }
+  }
+
   const saved=safeStorageGet("hd_family_"+user.uid);
   if(saved){
    const ok=await activateFamily(saved);
    if(ok)return;
   }
-  const own=await db.collection("families").doc(user.uid).get();
-  if(own.exists && own.data().members.includes(user.uid)){
-   await activateFamily(user.uid);return;
-  }
- }catch(e){}
- msg("setupMessage","Create a new family or enter an existing Family ID.");
-});
 
+  msg("setupMessage","Create a new family or enter an existing Family ID.");
+
+ }catch(e){
+  showOnly("setupScreen");
+  msg("setupMessage","Family check error: "+friendlyError(e));
+ }
+});
 async function createFamily(){
  try{
   const ref=db.collection("families").doc(currentUser.uid);
