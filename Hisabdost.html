@@ -519,7 +519,7 @@ auth.onAuthStateChanged(async user=>{
  try{
   const profileSnap=await db.collection("users").doc(user.uid).get();
   const profile=profileSnap.exists ? profileSnap.data() : {};
-
+alert("Profile: "+JSON.stringify(profile));
   if(profile.familyId){
    const ok=await activateFamily(profile.familyId);
    if(ok)return;
