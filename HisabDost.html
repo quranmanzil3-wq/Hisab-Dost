@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#080d1c">
+<title>Hisab Dost</title>
+
+<style>
+:root{
+ --bg:#080d1c;--panel:#111b30;--panel2:#172541;
+ --cyan:#00eaff;--purple:#a477ff;--pink:#ff64c8;
+ --green:#53f5a2;--muted:#91a2c2;--border:#293b5d;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:radial-gradient(ellipse at top,#172747 0%,#080d1c 55%);
+ color:#f5f7ff;font-family:Arial,sans-serif;min-height:100vh;
+ padding-bottom:85px;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+header{padding:22px 18px 15px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:24px;font-weight:900;letter-spacing:.5px;
+ background:linear-gradient(90deg,var(--cyan),var(--purple),var(--pink));
+ -webkit-background-clip:text;color:transparent}
+.subtitle{font-size:10px;color:var(--muted);margin-top:5px}
+.avatar{background:#1b2d4c;border:1px solid #355077;border-radius:50%;
+ width:40px;height:40px;display:grid;place-items:center;color:var(--cyan);font-weight:bold}
+main{max-width:650px;margin:auto;padding:0 15px}
+.page{display:none;animation:appear .25s ease}
+.page.active{display:block}
+@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h2{font-size:18px;margin:17px 0 13px}
+h3{font-size:15px;margin:0 0 14px}
+.muted{color:var(--muted);font-size:12px}
+.neon-card{
+ background:linear-gradient(145deg,#1a2b49,#10182b);
+ border:1px solid #304568;border-radius:19px;padding:17px;
+ box-shadow:0 8px 24px #0005,inset 0 1px 0 #ffffff0c;
+}
+.hero{
+ background:linear-gradient(130deg,#14344a,#20204b 65%,#35204b);
+ border:1px solid #39718a;border-radius:22px;padding:21px;
+ box-shadow:0 0 24px #00d9ef1c,inset 0 1px 0 #ffffff18;
+}
+.hero .amount{font-size:30px;font-weight:900;color:white;margin:9px 0}
+.hero .muted{color:#b9c9e6}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.stat{padding:15px;border-radius:17px;background:linear-gradient(145deg,#192844,#10182b);
+ border:1px solid #293d5e;box-shadow:0 6px 18px #0004}
+.stat small{color:var(--muted);font-size:11px}
+.stat strong{display:block;font-size:19px;margin-top:10px;overflow-wrap:anywhere}
+.cyan{color:var(--cyan)}.green{color:var(--green)}
+.pink{color:var(--pink)}.purple{color:var(--purple)}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:22px 0 12px}
+.btn{
+ border:0;border-radius:12px;padding:13px 15px;font-weight:800;
+ color:#081122;background:linear-gradient(100deg,var(--cyan),#8973ff);
+ box-shadow:0 5px 18px #00cfff20;
+}
+.btn.secondary{background:#1b2c49;color:#eaf2ff;border:1px solid #354c71;box-shadow:none}
+.btn.danger{background:#48243c;color:#ffb4d8;border:1px solid #743b62;box-shadow:none}
+.btn.small{padding:9px 11px;font-size:11px}
+.btn.full{width:100%}
+.field{margin-bottom:13px}
+label{display:block;font-size:12px;color:#b3c2df;margin-bottom:7px}
+input,select{
+ width:100%;background:#0b1426;color:white;border:1px solid #304566;
+ border-radius:11px;padding:14px;outline:none;
+}
+input:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 2px #00eaff18}
+input::placeholder{color:#7283a3}
+.form-card{padding:19px;margin-top:13px}
+.nav{
+ position:fixed;bottom:0;left:0;right:0;z-index:10;
+ display:flex;justify-content:space-around;gap:3px;
+ padding:10px 5px max(10px,env(safe-area-inset-bottom));
+ background:#0c1425ed;backdrop-filter:blur(18px);
+ border-top:1px solid #263955;
+}
+.nav button{flex:1;border:0;background:none;color:#8295b7;font-size:10px;padding:6px 2px}
+.nav button span{display:block;font-size:20px;margin-bottom:4px}
+.nav button.active{color:var(--cyan)}
+.list-item{display:flex;align-items:center;justify-content:space-between;gap:10px;
+ padding:13px 0;border-bottom:1px solid #263650}
+.list-item:last-child{border-bottom:0}
+.item-title{font-size:13px;font-weight:700}
+.item-sub{font-size:10px;color:var(--muted);margin-top:5px}
+.item-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.empty{text-align:center;color:#8799b9;font-size:12px;padding:23px 5px}
+.pill{font-size:10px;border-radius:20px;padding:5px 9px;background:#24334f;color:#c4d7f5}
+.pill.due{background:#472b37;color:#ffb4ca}
+.pill.paid{background:#173d36;color:#83f6c1}
+.progress{height:7px;background:#263653;border-radius:9px;overflow:hidden;margin:10px 0}
+.progress div{height:100%;background:linear-gradient(90deg,var(--cyan),var(--purple))}
+.bar{height:9px;background:#263653;border-radius:8px;overflow:hidden;margin-top:9px}
+.bar div{height:100%;background:linear-gradient(90deg,var(--cyan),var(--purple))}
+.auth-wrap{max-width:430px;margin:8vh auto;padding:15px}
+.auth-title{text-align:center;margin-bottom:25px}
+.hidden{display:none!important}
+.note{font-size:11px;line-height:1.6;color:#9badcb}
+hr{border:0;border-top:1px solid #293b59;margin:16px 0}
+@media(min-width:600px){main{padding:0 22px}.grid{gap:14px}}
+.nav-icon {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;
+}
+</style>
+</head>
+
+<body>
+
+<div id="authScreen" class="auth-wrap">
+ <div class="auth-title">
+  <div class="logo" style="font-size:35px">✦ HISAB DOST</div>
+  <p class="muted">Your Money • Your Control</p>
+ </div>
+ <div class="neon-card">
+  <h2 id="authHeading">Welcome Back</h2>
+  <p class="muted" id="authDescription">Login to your personal finance account.</p>
+  <div class="field"><label>Email Address</label>
+   <input id="email" type="email" placeholder="Enter your email">
+  </div>
+  <div class="field"><label>Password</label>
+   <input id="password" type="password" placeholder="Enter password">
+  </div>
+  <button class="btn full" id="authButton" onclick="authenticate()">LOGIN</button>
+  <p class="note" style="text-align:center;margin-top:17px">
+   <span id="authSwitchText">New here?</span>
+   <a href="#" onclick="toggleAuth();return false" style="color:#00eaff"> <span id="authSwitch">Create Account</span></a>
+  </p>
+  <p class="note" id="authMessage"></p>
+ </div>
+</div>
+
+<div id="setupScreen" class="auth-wrap hidden">
+ <div class="auth-title">
+  <div class="logo" style="font-size:32px">✦ HISAB DOST</div>
+  <p class="muted">Cloud family setup</p>
+ </div>
+ <div class="neon-card">
+  <h2>Set up your account</h2>
+  <p class="note">Apna family workspace create karo, ya family owner se mila hua Family ID enter karo.</p>
+  <button class="btn full" onclick="createFamily()">CREATE MY FAMILY</button>
+  <hr>
+  <div class="field">
+   <label>Join Existing Family ID</label>
+   <input id="joinId" placeholder="Paste Family ID here">
+  </div>
+  <button class="btn secondary full" onclick="joinFamily()">JOIN FAMILY</button>
+  <p class="note" id="setupMessage"></p>
+  <button class="btn danger full" onclick="logout()">LOG OUT</button>
+ </div>
+</div>
+
+<div id="appScreen" class="hidden">
+<header>
+ <div>
+  <div class="logo">✦ HISAB DOST</div>
+  <div class="subtitle" id="headerDate">PERSONAL FINANCE MANAGER</div>
+ </div>
+ <div class="avatar" id="avatar">HD</div>
+</header>
+
+<main>
+
+<section class="page active" id="dashboard">
+ <div class="hero">
+  <div class="muted">THIS MONTH • REMAINING BALANCE</div>
+  <div class="amount" id="balance">Rs. 0</div>
+  <div class="muted" id="monthLabel"></div>
+ </div>
+ <div class="grid" style="margin-top:13px">
+  <div class="stat"><small><img src="income.png.jpeg" style="width:24px;height:24px;object-fit:contain;vertical-align:middle;"> Monthly Income</small><strong class="green" id="income">Rs. 0</strong></div>
+  <div class="stat">  <small><img src="exp.png.jpeg" style="width:24px;height:24px;object-fit:contain;vertical-align:middle;"> Monthly Expense</small>  <strong class="pink" id="expense">Rs. 0</strong> </div>
+  <div class="stat"><small><img src="installments.png.jpeg" style="width:24px;height:24px;object-fit:contain;vertical-align:middle;"> Pending Qistein</small><strong class="purple" id="pending">Rs. 0</strong><div class="muted" id="qistBreakdown" style="margin-top:7px;line-height:1.5"></div></div>
+  <div class="stat"><small><img src="savings.png.jpeg" style="width:24px;height:24px;object-fit:contain;vertical-align:middle;"> Total Savings</small><strong class="cyan" id="savings">Rs. 0</strong></div>
+ </div>
+ <div class="section-head">
+  <h2>Recent Activity</h2>
+  <button class="btn secondary small" onclick="go('transactions')">View All</button>
+ </div>
+ <div class="neon-card" id="recentList"><div class="empty">Loading records...</div></div>
+ <div class="section-head"><h2>Quick Actions</h2></div>
+ <div class="grid">
+  <button class="btn" onclick="go('add')"> <img src="income.png.jpeg" style="width:28px;height:28px;object-fit:contain;vertical-align:middle;"> Add Entry </button>
+  <button class="btn secondary" onclick="go('qists')"> <img src="installments.png.jpeg" style="width:28px;height:28px;object-fit:contain;vertical-align:middle;"> Add Qist </button>
+ </div>
+</section>
+
+<section class="page" id="add">
+ <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+  <h2 style="margin:0">Add New Entry</h2>
+  <div style="display:flex;gap:8px">
+   <img src="exp.png.jpeg" style="width:42px;height:42px;object-fit:contain" alt="Expense">
+   <img src="income.png.jpeg" style="width:42px;height:42px;object-fit:contain" alt="Income">
+  </div>
+ </div>
+
+ <div class="neon-card form-card">
+  <div class="field">
+   <label>Entry Type</label>
+   <select id="entryType">
+    <option value="expense">💸 Daily Expense</option>
+    <option value="income">💰 Income / Salary</option>
+   </select>
+  </div>
+
+  <div class="field">
+   <label>Description</label>
+   <input id="entryTitle" placeholder="e.g. Petrol, Salary, Grocery">
+  </div>
+
+  <div class="field">
+   <label>Category</label>
+   <select id="entryCategory">
+    <option>General</option>
+    <option>Food</option>
+    <option>Petrol / Transport</option>
+    <option>House Bills</option>
+    <option>Shopping</option>
+    <option>Medical</option>
+    <option>Salary</option>
+    <option>Other</option>
+   </select>
+  </div>
+
+  <div class="field">
+   <label>Amount (Rs.)</label>
+   <input id="entryAmount" type="number" min="1" placeholder="Enter amount">
+  </div>
+
+  <div class="field">
+   <label>Payment Method</label>
+   <select id="entryMethod"><option value="Cash">Cash</option><option value="Bank Transfer">Bank Transfer</option></select>
+  </div>
+
+  <div class="field">
+   <label>Date</label>
+   <input id="entryDate" type="date">
+  </div>
+
+  <button class="btn full" onclick="addEntry()">💾 SAVE ENTRY</button>
+ </div>
+</section>
+
+<section class="page" id="qists">
+
+ <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+  <h2 style="margin:0">Qist Manager</h2>
+  <img src="installments.png.jpeg" style="width:55px;height:55px;object-fit:contain" alt="Installments">
+ </div>
+
+ <div class="neon-card form-card">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:15px">
+   <img src="installments.png.jpeg" style="width:38px;height:38px;object-fit:contain" alt="Qist">
+   <h3 style="margin:0">＋ Add New Qist</h3>
+  </div>
+
+  <div class="field">
+   <label>Qist Name</label>
+   <input id="qName" placeholder="Honda CD 70 / Kameti">
+  </div>
+
+  <div class="field">
+   <label>Total Amount (Rs.)</label>
+   <input id="qTotal" type="number" min="1" placeholder="Total qist amount">
+  </div>
+
+  <div class="field">
+   <label>Usual Monthly Amount (Optional)</label>
+   <input id="qMonthly" type="number" min="0" placeholder="Optional reference amount">
+  </div>
+
+  <div class="field">
+   <label>Next Due Date (Optional)</label>
+   <input id="qDue" type="date">
+  </div>
+
+  <button class="btn full" onclick="addQist()">💾 SAVE QIST</button>
+ </div>
+
+ <div class="section-head">
+  <h2>My Installments</h2>
+ </div>
+
+ <div class="neon-card" id="qistList">
+  <div class="empty">No qistein added yet.</div>
+ </div>
+
+</section>
+<section class="page" id="transactions">
+ <h2>All Transactions</h2>
+ <div class="neon-card">
+  <div class="field"><label>Search records</label>
+   <input id="searchBox" placeholder="Search name or category..." oninput="renderTransactions()">
+  </div>
+  <div id="allTransactions"></div>
+ </div>
+</section>
+
+<section class="page" id="reports">
+
+ <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+  <h2 style="margin:0">Reports & Analysis</h2>
+  <img src="reports.png.jpeg" style="width:55px;height:55px;object-fit:contain" alt="Reports">
+ </div>
+
+ <div class="neon-card">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:15px">
+   <img src="reports.png.jpeg" style="width:38px;height:38px;object-fit:contain" alt="Analysis">
+   <h3 style="margin:0">Monthly Report</h3>
+  </div>
+
+  <div class="field">
+   <label>Report Month</label>
+   <input type="month" id="reportMonth">
+  </div>
+
+  <div id="reportSummary"></div>
+
+  <button class="btn full" onclick="exportPDF()">📄 DOWNLOAD PDF REPORT</button>
+  <button class="btn secondary full" onclick="exportCSV()">📊 DOWNLOAD CSV</button>
+ </div>
+
+ <div class="neon-card" style="margin-top:13px">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+   <img src="savings.png.jpeg" style="width:38px;height:38px;object-fit:contain" alt="Yearly Summary">
+   <h3 style="margin:0">Yearly Summary</h3>
+  </div>
+  <div id="yearSummary" class="note"></div>
+ </div>
+
+</section>
+
+<section class="page" id="family">
+
+ <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+  <h2 style="margin:0">Family & Settings</h2>
+  <img src="settings.png.jpeg" style="width:55px;height:55px;object-fit:contain" alt="Settings">
+ </div>
+
+ <div class="neon-card">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+   <img src="home.png.jpeg" style="width:38px;height:38px;object-fit:contain" alt="Family">
+   <h3 style="margin:0">Family Workspace</h3>
+  </div>
+
+  <p class="note">Family ID ko sirf trusted family members ke sath share karo.</p>
+
+  <div class="muted">Your Family ID</div>
+  <p id="familyCode" style="overflow-wrap:anywhere;color:#00eaff;font-size:13px"></p>
+
+  <button class="btn secondary full" onclick="copyFamily()">📋 COPY FAMILY ID</button>
+
+  <hr>
+
+  <div class="field">
+   <label>Add family member using their Firebase User UID</label>
+   <input id="memberUid" placeholder="Enter member's User UID">
+  </div>
+
+  <button class="btn full" onclick="addMember()">👨‍👩‍👧 ADD MEMBER</button>
+  <p class="note" id="familyMessage"></p>
+
+  <hr>
+
+  <div class="muted">Your account UID</div>
+  <p id="userUid" style="overflow-wrap:anywhere;font-size:11px"></p>
+
+  <div class="muted">Login Email</div>
+  <p id="userEmail"></p>
+ </div>
+
+ <div class="neon-card" style="margin-top:13px">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+   <img src="savings.png.jpeg" style="width:38px;height:38px;object-fit:contain" alt="Savings">
+   <h3 style="margin:0">Savings Manager</h3>
+  </div>
+  <div class="list-item"><span>Total Savings</span><b class="cyan" id="savingsTotal">Rs. 0</b></div>
+  <p class="note">Salary se saving jama karne ya savings se paisay nikalne ki alag entry yahan hogi. Withdrawal salary balance ko dobara affect nahi karega.</p>
+  <div class="field"><label>Entry Type</label>
+   <select id="savingType"><option value="savingsDeposit">Add to Savings</option><option value="savingsWithdrawal">Withdraw from Savings</option></select>
+  </div>
+  <div class="field"><label>Description</label><input id="savingTitle" placeholder="e.g. Monthly saving / Emergency expense"></div>
+  <div class="field"><label>Amount (Rs.)</label><input id="savingAmount" type="number" min="1" placeholder="Enter amount"></div>
+  <div class="field"><label>Payment Method</label>
+   <select id="savingMethod"><option value="Cash">Cash</option><option value="Bank Transfer">Bank Transfer</option></select>
+  </div>
+  <div class="field"><label>Date</label><input id="savingDate" type="date"></div>
+  <button class="btn full" onclick="addSavingsEntry()">SAVE SAVINGS ENTRY</button>
+  <hr><h3 style="margin-bottom:5px">Savings History</h3>
+  <div id="savingsHistory"><div class="empty">No savings entries yet.</div></div>
+ </div>
+
+ <div class="neon-card" style="margin-top:13px">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+   <img src="savings.png.jpeg" style="width:38px;height:38px;object-fit:contain" alt="Backup">
+   <h3 style="margin:0">Backup & Restore</h3>
+  </div>
+
+  <p class="note">Apne tamam records ka JSON backup download kar sakte ho.</p>
+
+  <button class="btn secondary full" onclick="backupData()">📥 DOWNLOAD BACKUP</button>
+
+  <div class="field" style="margin-top:14px">
+   <label>Restore a previous backup</label>
+   <input type="file" id="restoreFile" accept=".json,application/json">
+  </div>
+
+  <button class="btn secondary full" onclick="restoreData()">♻️ RESTORE BACKUP</button>
+ </div>
+
+ <div class="neon-card" style="margin-top:13px">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+   <img src="settings.png.jpeg" style="width:38px;height:38px;object-fit:contain" alt="Notifications">
+   <h3 style="margin:0">Notifications</h3>
+  </div>
+
+  <p class="note">Due qist reminders ke liye notification permission dein. Browser mein reminders app open hone par check honge.</p>
+
+  <button class="btn secondary full" onclick="enableNotifications()">🔔 ENABLE NOTIFICATIONS</button>
+
+  <hr>
+
+  <button class="btn danger full" onclick="logout()">🚪 LOG OUT</button>
+ </div>
+
+</section>
+</main>
+
+<nav class="nav" id="bottomNav">
+ <button class="active" onclick="go('dashboard',this)"><img src="home.png.jpeg" class="nav-icon" alt="Home">Home</button>
+ <button onclick="go('add',this)"> <img src="income.png.jpeg" class="nav-icon" alt="Entry">Entry </button>
+ <button onclick="go('qists',this)"> <img src="installments.png.jpeg" class="nav-icon" alt="Qistein">Qistein </button>
+ <button onclick="go('reports',this)"> <img src="reports.png.jpeg" class="nav-icon" alt="Reports">Reports </button>
+ <button onclick="go('family',this)"> <img src="settings.png.jpeg" class="nav-icon" alt="Settings">More </button>
+</nav>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+/* HISAB DOST FIREBASE CONFIG */
+const firebaseConfig = {
+ apiKey: "AIzaSyAo6lVpxD0lMj3OQY5TYO54qD64ordO5Xk",
+ authDomain: "hisab-dost-97e3a.firebaseapp.com",
+ projectId: "hisab-dost-97e3a",
+ storageBucket: "hisab-dost-97e3a.firebasestorage.app",
+ messagingSenderId: "160811156840",
+ appId: "1:160811156840:web:3b5b4347cf5ab6c48542dd"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+const serverTime = firebase.firestore.FieldValue.serverTimestamp;
+const arrayUnion = firebase.firestore.FieldValue.arrayUnion;
+
+let currentUser = null;
+let familyId = null;
+let familyData = null;
+let records = [];
+let unsubscribeRecords = null;
+let signupMode = false;
+
+const $ = id => document.getElementById(id);
+const money = n => "Rs. " + Number(n||0).toLocaleString("en-PK");
+const localDate = d => {
+ const x=d||new Date();
+ return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
+};
+const escapeHTML = s => String(s??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+
+function msg(id,text){$(id).textContent=text}
+function showOnly(id){
+ ["authScreen","setupScreen","appScreen"].forEach(x=>$(x).classList.add("hidden"));
+ $(id).classList.remove("hidden");
+}
+
+function toggleAuth(){
+ signupMode=!signupMode;
+ $("authHeading").textContent=signupMode?"Create Your Account":"Welcome Back";
+ $("authDescription").textContent=signupMode?"Register with your email and password.":"Login to your personal finance account.";
+ $("authButton").textContent=signupMode?"CREATE ACCOUNT":"LOGIN";
+ $("authSwitchText").textContent=signupMode?"Already registered?":"New here?";
+ $("authSwitch").textContent=signupMode?"Login":"Create Account";
+ msg("authMessage","");
+}
+
+async function authenticate(){
+ const email=$("email").value.trim();
+ const password=$("password").value;
+ if(!email||password.length<6){msg("authMessage","Valid email aur minimum 6 character password enter karo.");return}
+ $("authButton").disabled=true;
+ try{
+  if(signupMode) await auth.createUserWithEmailAndPassword(email,password);
+  else await auth.signInWithEmailAndPassword(email,password);
+ }catch(e){msg("authMessage",friendlyError(e))}
+ $("authButton").disabled=false;
+}
+
+function friendlyError(e){
+ const map={
+  "auth/email-already-in-use":"Ye email pehle se registered hai.",
+  "auth/invalid-email":"Email address theek nahi.",
+  "auth/weak-password":"Password kam az kam 6 characters ka rakho.",
+  "auth/user-not-found":"Account nahi mila. Pehle signup karo.",
+  "auth/wrong-password":"Password ghalat hai.",
+  "auth/invalid-credential":"Email ya password check karo.",
+  "permission-denied":"Database permission denied. Security rules check karo."
+ };
+ return map[e.code]||e.message||"Kuch masla hua. Dobara koshish karo.";
+}
+
+async function logout(){
+ if(unsubscribeRecords)unsubscribeRecords();
+ unsubscribeRecords=null;familyId=null;familyData=null;records=[];
+ await auth.signOut();
+ showOnly("authScreen");
+}
+auth.onAuthStateChanged(async user=>{
+ if(!user){
+  showOnly("authScreen");
+  return;
+ }
+
+ currentUser=user;
+ $("avatar").textContent=(user.email||"HD").slice(0,1).toUpperCase();
+ $("userUid").textContent=user.uid;
+ $("userEmail").textContent=user.email||"";
+
+ showOnly("setupScreen");
+ msg("setupMessage","Checking your family workspace...");
+
+ try{
+  const profileSnap=await db.collection("users").doc(user.uid).get();
+  const profile=profileSnap.exists ? profileSnap.data() : {};
+
+  if(profile.familyId){
+   const ok=await activateFamily(profile.familyId);
+   if(ok)return;
+  }
+
+  msg("setupMessage","Create a new family or enter an existing Family ID.");
+
+ }catch(e){
+  showOnly("setupScreen");
+  msg("setupMessage","Family check error: "+friendlyError(e));
+ }
+});
+async function createFamily(){
+ try{
+  const ref=db.collection("families").doc(currentUser.uid);
+
+  await ref.set({
+   ownerUid:currentUser.uid,
+   members:arrayUnion(currentUser.uid),
+   updatedAt:serverTime()
+  },{merge:true});
+
+  const ok=await activateFamily(currentUser.uid);
+
+  if(!ok){
+   msg("setupMessage","Family activate nahi hui. Family membership check karo.");
+  }
+
+ }catch(e){
+  msg("setupMessage",friendlyError(e));
+ }
+}
+
+async function joinFamily(){
+ const id=$("joinId").value.trim();
+ if(!id){msg("setupMessage","Family ID enter karo.");return}
+ const ok=await activateFamily(id);
+ if(!ok)msg("setupMessage","Family nahi mili, ya owner ne abhi tumhein add nahi kiya. Family ID check karo.");
+}
+
+async function activateFamily(id){
+ try{
+  const ref=db.collection("families").doc(id);
+  const snap=await ref.get();
+
+  if(!snap.exists)return false;
+
+  const data=snap.data();
+
+  if(!Array.isArray(data.members)||!data.members.includes(currentUser.uid)){
+   return false;
+  }
+
+  // Save this Family ID in the user's own profile
+  await db.collection("users").doc(currentUser.uid).set({
+   familyId:id,
+   updatedAt:serverTime()
+  },{merge:true});
+
+  familyId=id;
+  familyData=data;
+
+  safeStorageSet("hd_family_"+currentUser.uid,id);
+
+  $("familyCode").textContent=id;
+  showOnly("appScreen");
+
+  $("headerDate").textContent=new Date().toLocaleDateString("en-PK",{
+   weekday:"long",
+   day:"numeric",
+   month:"long",
+   year:"numeric"
+  });
+
+  if(unsubscribeRecords)unsubscribeRecords();
+
+  unsubscribeRecords=db.collection("families").doc(id).collection("records")
+   .onSnapshot(snapshot=>{
+    records=snapshot.docs.map(d=>({id:d.id,...d.data()}));
+    records.sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+    renderAll();
+   },e=>alert("Cloud sync error: "+friendlyError(e)));
+
+  return true;
+
+ }catch(e){
+  alert("Family activation error: "+friendlyError(e));
+  return false;
+ }
+}
+function recordsRef(){
+ if(!familyId)throw new Error("Family workspace not ready.");
+ return db.collection("families").doc(familyId).collection("records");
+}
+
+async function addEntry(){
+ const title=$("entryTitle").value.trim();
+ const amount=Number($("entryAmount").value);
+ const date=$("entryDate").value;
+ if(!title||amount<=0||!date){alert("Description, amount aur date enter karo.");return}
+ try{
+  await recordsRef().add({
+   type:$("entryType").value,title,category:$("entryCategory").value,
+   amount,date,paymentMethod:$("entryMethod").value,
+   ownerUid:currentUser.uid,createdAt:serverTime()
+  });
+  $("entryTitle").value="";$("entryAmount").value="";
+  alert("Entry cloud mein save ho gayi!");
+  go("dashboard");
+ }catch(e){alert(friendlyError(e))}
+}
+
+async function addQist(){
+ const name=$("qName").value.trim();
+ const total=Number($("qTotal").value);
+ const monthlyRaw=$("qMonthly").value.trim();
+ const monthly=monthlyRaw===""?0:Number(monthlyRaw);
+ const due=$("qDue").value;
+ if(!name||total<=0||monthly<0||!Number.isFinite(monthly)){alert("Qist name aur valid total amount enter karo.");return}
+ try{
+  await recordsRef().add({
+   type:"qist",name,total,monthly,dueDate:due||"",
+   paidTotal:0,payments:[],ownerUid:currentUser.uid,createdAt:serverTime()
+  });
+  ["qName","qTotal","qMonthly","qDue"].forEach(x=>$(x).value="");
+  alert("Qist account add ho gaya!");
+ }catch(e){alert(friendlyError(e))}
+}
+
+async function payQist(id){
+ const q=records.find(r=>r.id===id);if(!q)return;
+ const remaining=q.total-(q.paidTotal||0);
+ if(remaining<=0){alert("Ye qist pehle hi complete ho chuki hai.");return}
+ const raw=prompt("Payment amount enter karo. Remaining: "+money(remaining),String(Math.min(q.monthly>0?q.monthly:remaining,remaining)));
+ if(raw===null)return;
+ const amount=Number(raw);
+ if(amount<=0||amount>remaining){alert("Valid amount enter karo.");return}
+ const date=prompt("Payment date (YYYY-MM-DD). Purani date bhi enter kar sakte ho:",localDate());
+ if(date===null)return;
+ if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)){alert("Date YYYY-MM-DD format mein enter karo.");return}
+ const method=prompt("Payment method likho: Cash ya Bank Transfer","Cash");
+ if(method===null)return;
+ const normalizedMethod=method.trim().toLowerCase();
+ if(normalizedMethod!=="cash"&&normalizedMethod!=="bank transfer"){alert("Sirf Cash ya Bank Transfer enter karo.");return}
+ const paymentMethod=normalizedMethod==="bank transfer"?"Bank Transfer":"Cash";
+ const paymentId=recordsRef().doc().id;
+ const payment={paymentId,amount,date,paymentMethod,paidBy:currentUser.uid};
+ try{
+  await db.runTransaction(async tx=>{
+   const ref=recordsRef().doc(id);const snap=await tx.get(ref);
+   if(!snap.exists)throw new Error("Qist nahi mili.");
+   const latest=snap.data();const left=latest.total-(latest.paidTotal||0);
+   if(amount>left)throw new Error("Remaining amount change ho gaya. Dobara check karo.");
+   tx.update(ref,{paidTotal:(latest.paidTotal||0)+amount,payments:arrayUnion(payment),updatedAt:serverTime()});
+   const payRef=recordsRef().doc(paymentId);
+   tx.set(payRef,{type:"qistPayment",title:latest.name+" payment",amount,date,paymentMethod,qistId:id,ownerUid:currentUser.uid,createdAt:serverTime()});
+  });
+  alert("Qist payment record ho gayi!");
+ }catch(e){alert(friendlyError(e))}
+}
+
+async function deleteRecord(id){
+ if(!confirm("Kya ye record delete karna hai?"))return;
+ try{await recordsRef().doc(id).delete()}
+ catch(e){alert(friendlyError(e))}
+}
+
+async function editRecord(id){
+ const r=records.find(x=>x.id===id);if(!r)return;
+ if(r.type==="qist"){
+  const name=prompt("Qist name",r.name);if(name===null)return;
+  const total=Number(prompt("Total payable amount",r.total));
+  const monthlyRaw=prompt("Usual monthly amount (optional; 0 if none)",r.monthly||0);
+  if(monthlyRaw===null)return;
+  const monthly=Number(monthlyRaw);
+  const dueDate=prompt("Next due date (YYYY-MM-DD; blank if none)",r.dueDate||"");
+  if(dueDate===null)return;
+  if(!name.trim()||total<(r.paidTotal||0)||monthly<0||!Number.isFinite(monthly)){alert("Invalid details.");return}
+  await recordsRef().doc(id).update({name,total,monthly,dueDate:dueDate.trim(),updatedAt:serverTime()});
+ }else{
+  const title=prompt("Description",r.title);if(title===null)return;
+  const amount=Number(prompt("Amount",r.amount));
+  if(!title.trim()||amount<=0){alert("Invalid details.");return}
+  await recordsRef().doc(id).update({title,amount,updatedAt:serverTime()});
+ }
+}
+
+function monthRecords(month){
+ return records.filter(r=>r.type!=="qist"&&(r.date||"").slice(0,7)===month);
+}
+function sum(list){return list.reduce((a,r)=>a+Number(r.amount||0),0)}
+function savingsBalance(){
+ return sum(records.filter(r=>r.type==="savingsDeposit"))-sum(records.filter(r=>r.type==="savingsWithdrawal"));
+}
+function monthStats(month){
+ const list=monthRecords(month);
+ const income=sum(list.filter(r=>r.type==="income"));
+ const expense=sum(list.filter(r=>r.type==="expense"||r.type==="qistPayment"));
+ const savingsAdded=sum(list.filter(r=>r.type==="savingsDeposit"));
+ return {income,expense,savingsAdded,balance:income-expense-savingsAdded,list};
+}
+function renderAll(){
+ const month=localDate().slice(0,7),s=monthStats(month);
+ const qists=records.filter(r=>r.type==="qist");
+ const pending=sum(qists.map(r=>({amount:Math.max(0,Number(r.total||0)-Number(r.paidTotal||0))})));
+ const honda=sum(qists.filter(q=>/honda|cd\\s*70/i.test(q.name||"")).map(q=>({amount:Math.max(0,q.total-(q.paidTotal||0))})));
+ const committee=sum(qists.filter(q=>/committee|kameti/i.test(q.name||"")).map(q=>({amount:Math.max(0,q.total-(q.paidTotal||0))})));
+ $("income").textContent=money(s.income);$("expense").textContent=money(s.expense);
+ $("balance").textContent=money(s.balance);$("pending").textContent=money(pending);
+ const hondaCount=qists.filter(q=>/honda|cd\\s*70/i.test(q.name||"")).length;
+ const committeeCount=qists.filter(q=>/committee|kameti/i.test(q.name||"")).length;
+ $("qistBreakdown").textContent="Honda CD70 ("+hondaCount+"): "+money(honda)+" | Committee ("+committeeCount+"): "+money(committee);
+ $("savings").textContent=money(savingsBalance());$("savingsTotal").textContent=money(savingsBalance());
+ $("monthLabel").textContent=new Date().toLocaleDateString("en-PK",{month:"long",year:"numeric"});
+ renderRecent();renderQists();renderTransactions();renderReport();renderSavingsHistory();checkReminders();
+}
+
+function renderRecent(){
+ const list=records.filter(r=>r.type!=="qist").slice(0,6);
+ $("recentList").innerHTML=list.length?list.map(recordHTML).join(""):'<div class="empty">Abhi koi entry nahi hai.</div>';
+}
+function recordHTML(r){
+ const positive=r.type==="income"||r.type==="savingsDeposit";
+ const title=r.title||r.name||"Record";
+ const sign=positive?"+":"−";
+ return `<div class="list-item">
+ <div><div class="item-title">${escapeHTML(title)}</div>
+ <div class="item-sub">${escapeHTML(r.date||"")} · ${escapeHTML(r.category||r.type||"")}</div></div>
+ <div style="text-align:right"><b class="${positive?"green":"pink"}">${sign}${money(r.amount)}</b></div>
+ </div>`;
+}
+
+function renderQists(){
+ const list=records.filter(r=>r.type==="qist");
+ $("qistList").innerHTML=list.length?list.map(q=>{
+  const paid=q.paidTotal||0,remaining=Math.max(0,q.total-paid);
+  const percent=Math.min(100,q.total?paid/q.total*100:0);
+  return `<div style="padding:12px 0;border-bottom:1px solid #293b59">
+   <div style="display:flex;justify-content:space-between;gap:8px">
+    <b>${escapeHTML(q.name)}</b>
+    <span class="pill ${remaining===0?"paid":"due"}">${remaining===0?"Completed":"Pending"}</span>
+   </div>
+   <div class="progress"><div style="width:${percent}%"></div></div>
+   <div class="muted">Paid ${money(paid)} / ${money(q.total)}</div>
+   <div class="muted" style="margin-top:5px">${q.monthly>0?"Usual monthly: "+money(q.monthly)+" · ":""}Due: ${escapeHTML(q.dueDate||"Not set")}</div>
+   <div class="cyan" style="font-size:13px;margin-top:7px">Remaining: ${money(remaining)}</div>
+   <div class="item-actions" style="margin-top:10px">
+    ${remaining>0?`<button class="btn small" onclick="payQist('${q.id}')">PAY QIST</button>`:""}
+    <button class="btn secondary small" onclick="showPayments('${q.id}')">HISTORY</button>
+    <button class="btn secondary small" onclick="editRecord('${q.id}')">EDIT</button>
+    <button class="btn danger small" onclick="deleteRecord('${q.id}')">DELETE</button>
+   </div>
+  </div>`;
+ }).join(""):'<div class="empty">Abhi koi qist add nahi ki.</div>';
+}
+
+function showPayments(id){
+ const q=records.find(r=>r.id===id);if(!q)return;
+ const p=q.payments||[];
+ alert(q.name+" Payment History\n\n"+(p.length?p.map(x=>x.date+" — "+money(x.amount)+" ("+(x.paymentMethod||"Cash")+")").join("\n"):"No payments yet.")+"\n\nTotal paid: "+money(q.paidTotal||0));
+}
+
+function renderTransactions(){
+ const search=($("searchBox")?.value||"").toLowerCase();
+ const list=records.filter(r=>r.type!=="qist").filter(r=>
+  (r.title||"").toLowerCase().includes(search)||
+  (r.category||"").toLowerCase().includes(search)
+ );
+ $("allTransactions").innerHTML=list.length?list.map(r=>`
+ <div class="list-item">
+  <div><div class="item-title">${escapeHTML(r.title||"")}</div>
+   <div class="item-sub">${escapeHTML(r.date||"")} · ${escapeHTML(r.category||r.type)}</div></div>
+  <div class="item-actions">
+   <b class="${r.type==="income"||r.type==="savingsDeposit"?"green":"pink"}">${money(r.amount)}</b>
+   <button class="btn secondary small" onclick="editRecord('${r.id}')">Edit</button>
+   <button class="btn danger small" onclick="deleteRecord('${r.id}')">×</button>
+  </div>
+ </div>`).join(""):'<div class="empty">Koi transaction nahi mili.</div>';
+}
+
+function renderReport(){
+ const month=$("reportMonth").value||localDate().slice(0,7);
+ const s=monthStats(month);
+ $("reportSummary").innerHTML=`
+ <p class="muted">${escapeHTML(month)} Summary</p>
+ <div class="list-item"><span>Income</span><b class="green">${money(s.income)}</b></div>
+ <div class="list-item"><span>Expenses + Qist payments</span><b class="pink">${money(s.expense)}</b></div>
+ <div class="list-item"><span>Added to Savings</span><b class="cyan">${money(s.savingsAdded)}</b></div>
+ <div class="list-item"><span>Remaining Salary Balance</span><b class="cyan">${money(s.balance)}</b></div>
+ <div class="list-item"><span>Transactions</span><b>${s.list.length}</b></div>`;
+ const year=month.slice(0,4);
+ const yr=records.filter(r=>r.type!=="qist"&&(r.date||"").startsWith(year));
+ const yi=sum(yr.filter(r=>r.type==="income"));
+ const ye=sum(yr.filter(r=>r.type==="expense"||r.type==="qistPayment"));
+ const ys=sum(yr.filter(r=>r.type==="savingsDeposit"));
+ $("yearSummary").innerHTML=`Year ${escapeHTML(year)}<br>Income: ${money(yi)}<br>Expenses + Qist payments: ${money(ye)}<br>Added to Savings: ${money(ys)}<br>Remaining Salary: ${money(yi-ye-ys)}`;
+}
+
+
+function renderSavingsHistory(){
+ const list=records.filter(r=>r.type==="savingsDeposit"||r.type==="savingsWithdrawal");
+ $("savingsHistory").innerHTML=list.length?list.slice(0,30).map(r=>{
+  const added=r.type==="savingsDeposit";
+  return `<div class="list-item">
+   <div><div class="item-title">${escapeHTML(r.title||(added?"Savings deposit":"Savings withdrawal"))}</div>
+    <div class="item-sub">${escapeHTML(r.date||"")} · ${escapeHTML(r.paymentMethod||"")}</div></div>
+   <b class="${added?"green":"pink"}">${added?"+":"−"}${money(r.amount)}</b>
+  </div>`;
+ }).join(""):'<div class="empty">No savings entries yet.</div>';
+}
+async function addSavingsEntry(){
+ const type=$("savingType").value,title=$("savingTitle").value.trim();
+ const amount=Number($("savingAmount").value),date=$("savingDate").value;
+ const paymentMethod=$("savingMethod").value;
+ if(!title||amount<=0||!date){alert("Description, amount aur date enter karo.");return}
+ if(type==="savingsWithdrawal"&&amount>savingsBalance()){
+  alert("Savings mein itni raqam available nahi. Current savings: "+money(savingsBalance()));return;
+ }
+ try{
+  await recordsRef().add({type,title,amount,date,paymentMethod,ownerUid:currentUser.uid,createdAt:serverTime()});
+  $("savingTitle").value="";$("savingAmount").value="";
+  alert(type==="savingsDeposit"?"Savings jama ho gayi!":"Savings se withdrawal record ho gaya!");
+ }catch(e){alert(friendlyError(e))}
+}
+
+async function exportPDF(){
+ if(!window.jspdf){alert("PDF library load nahi hui. Internet check karo.");return}
+ const month=$("reportMonth").value||localDate().slice(0,7);
+ const s=monthStats(month);
+ const {jsPDF}=window.jspdf;
+ const doc=new jsPDF();
+ doc.setFontSize(21);doc.text("HISAB DOST",15,20);
+ doc.setFontSize(11);doc.text("Monthly Financial Report: "+month,15,30);
+ doc.text("Income: "+money(s.income),15,43);
+ doc.text("Expenses: "+money(s.expense),15,51);
+ doc.text("Net Balance: "+money(s.balance),15,59);
+ doc.setFontSize(13);doc.text("Transactions",15,73);
+ let y=83;
+ s.list.forEach((r,i)=>{
+  if(y>275){doc.addPage();y=20}
+  doc.setFontSize(9);
+  doc.text(`${r.date||""} | ${String(r.title||"").slice(0,35)} | ${money(r.amount)} | ${r.type}`,15,y);
+  y+=8;
+ });
+ doc.save("Hisab-Dost-"+month+".pdf");
+}
+
+function exportCSV(){
+ const month=$("reportMonth").value||localDate().slice(0,7);
+ const list=monthRecords(month);
+ const rows=[["Date","Type","Title","Category","Amount"],
+ ...list.map(r=>[r.date,r.type,r.title||"",r.category||"",r.amount])];
+ const csv=rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");
+ downloadFile("\uFEFF"+csv,"Hisab-Dost-"+month+".csv","text/csv");
+}
+
+function downloadFile(content,name,type){
+ const blob=new Blob([content],{type});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function backupData(){
+ const payload={app:"Hisab Dost",version:1,familyId,exportedAt:new Date().toISOString(),records};
+ downloadFile(JSON.stringify(payload,null,2),"Hisab-Dost-Backup.json","application/json");
+}
+
+async function restoreData(){
+ const file=$("restoreFile").files[0];
+ if(!file){alert("Backup JSON file select karo.");return}
+ if(!confirm("Backup ke records cloud mein add honge. Duplicate records bhi ho sakte hain. Continue?"))return;
+ try{
+  const backup=JSON.parse(await file.text());
+  if(!Array.isArray(backup.records))throw new Error("Invalid backup file.");
+  for(let i=0;i<backup.records.length;i+=400){
+   const batch=db.batch();
+   backup.records.slice(i,i+400).forEach(r=>{
+    const clean={...r};delete clean.id;delete clean.createdAt;
+    batch.set(recordsRef().doc(),{...clean,ownerUid:currentUser.uid,createdAt:serverTime()});
+   });
+   await batch.commit();
+  }
+  alert("Backup restore complete.");
+ }catch(e){alert("Restore error: "+e.message)}
+}
+
+async function addMember(){
+ if(!familyData||familyData.ownerUid!==currentUser.uid){
+  msg("familyMessage","Sirf family owner member add kar sakta hai.");return;
+ }
+ const uid=$("memberUid").value.trim();
+ if(!uid){msg("familyMessage","Member ka UID enter karo.");return}
+ try{
+  await db.collection("families").doc(familyId).update({
+   members:arrayUnion(uid),updatedAt:serverTime()
+  });
+  $("memberUid").value="";
+  msg("familyMessage","Member UID add ho gayi. Ab woh Family ID se join kar sakta hai.");
+ }catch(e){msg("familyMessage",friendlyError(e))}
+}
+
+function copyFamily(){
+ if(!familyId)return;
+ if(navigator.clipboard?.writeText){
+  navigator.clipboard.writeText(familyId).then(()=>alert("Family ID copied!"))
+  .catch(()=>prompt("Copy Family ID:",familyId));
+ }else prompt("Copy Family ID:",familyId);
+}
+
+async function enableNotifications(){
+ if(!("Notification" in window)){alert("Is browser mein notifications supported nahi.");return}
+ const result=await Notification.requestPermission();
+ alert(result==="granted"?"Notifications enabled. App open hone par due qistein check hongi.":"Notification permission allow nahi hui.");
+ checkReminders();
+}
+
+function checkReminders(){
+ if(!("Notification" in window)||Notification.permission!=="granted")return;
+ if(!familyId)return;
+ const today=localDate();
+ records.filter(r=>r.type==="qist"&&(r.paidTotal||0)<r.total).forEach(q=>{
+  if(!q.dueDate)return;
+  const days=Math.ceil((new Date(q.dueDate+"T12:00:00")-new Date(today+"T12:00:00"))/86400000);
+  if(days>=0&&days<=3){
+   const key="hd_notice_"+familyId+"_"+q.id+"_"+today;
+   if(!sessionStorage.getItem(key)){
+    new Notification("Hisab Dost – Qist Reminder",{
+     body:q.name+" ki qist "+(days===0?"aaj due hai.":days+" din mein due hai.")
+    });
+    sessionStorage.setItem(key,"1");
+   }
+  }
+ });
+}
+
+function go(id,btn){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ $(id).classList.add("active");
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+ else{
+  const index=["dashboard","add","qists","reports","family"].indexOf(id);
+  if(index>=0)document.querySelectorAll(".nav button")[index].classList.add("active");
+ }
+ if(id==="reports")renderReport();
+ if(id==="transactions")renderTransactions();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function safeStorageGet(key){
+  try{
+    return window.localStorage ? localStorage.getItem(key) : null;
+  }catch(e){
+    return null;
+  }
+}
+
+function safeStorageSet(key,value){
+  try{
+    if(window.localStorage){
+      localStorage.setItem(key,value);
+    }
+  }catch(e){}
+}
+$("entryDate").value=localDate();
+$("qDue").value=localDate();
+$("savingDate").value=localDate();
+$("reportMonth").value=localDate().slice(0,7);
+$("reportMonth").addEventListener("change",renderReport);
+</script>
+</body>
+</html>
