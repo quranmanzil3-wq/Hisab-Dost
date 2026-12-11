@@ -685,7 +685,7 @@ async function payQist(id){
  if(amount<=0||amount>remaining){alert("Valid amount enter karo.");return}
  const date=prompt("Payment date (YYYY-MM-DD). Purani date bhi enter kar sakte ho:",localDate());
  if(date===null)return;
- if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)){alert("Date YYYY-MM-DD format mein enter karo.");return}
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){alert("Date YYYY-MM-DD format mein enter karo.");return}
  const method=prompt("Payment method likho: Cash ya Bank Transfer","Cash");
  if(method===null)return;
  const normalizedMethod=method.trim().toLowerCase();
