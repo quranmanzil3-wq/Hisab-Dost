@@ -733,6 +733,44 @@ function showSuccess(title, message) {
     setTimeout(() => toast.remove(), 400);
   }, 2500);
 }
+ function showDeleteConfirm(message) {
+  return new Promise(resolve => {
+    const box = document.createElement("div");
+    box.className = "delete-confirm";
+    box.innerHTML = `
+      <div style="font-size:38px">⚠️</div>
+      <h3 style="color:#ff4b6e">Confirm Delete</h3>
+      <p style="color:white">${message}</p>
+      <div style="display:flex;gap:12px;margin-top:20px">
+        <button id="deleteYes" style="flex:1;background:#ff3155;color:white;border:0;padding:12px;border-radius:12px">Delete</button>
+        <button id="deleteNo" style="flex:1;background:#00cfe8;color:#071426;border:0;padding:12px;border-radius:12px">Cancel</button>
+      </div>
+    `;
+
+    Object.assign(box.style, {
+      position:"fixed",top:"50%",left:"50%",
+      transform:"translate(-50%,-50%)",
+      width:"85%",maxWidth:"340px",
+      background:"linear-gradient(135deg,#101b35,#172c48)",
+      border:"1px solid #00eaff",
+      borderRadius:"20px",padding:"22px",
+      textAlign:"center",zIndex:"100000",
+      boxShadow:"0 0 25px rgba(0,234,255,.5)"
+    });
+
+    document.body.appendChild(box);
+
+    box.querySelector("#deleteYes").onclick = () => {
+      box.remove();
+      resolve(true);
+    };
+
+    box.querySelector("#deleteNo").onclick = () => {
+      box.remove();
+      resolve(false);
+    };
+  });
+}
  async function addEntry(){
  const title=$("entryTitle").value.trim();
  const amount=Number($("entryAmount").value);
@@ -800,7 +838,7 @@ showSuccess("Payment Successful!", "Your installment payment has been recorded."
 }
 
 async function deleteRecord(id){
- if(!confirm("Kya ye record delete karna hai?"))return;
+if(!(await showDeleteConfirm("Kya ye record delete karna hai?")))return;
  try{await recordsRef().doc(id).delete()}
  catch(e){alert(friendlyError(e))}
 }
