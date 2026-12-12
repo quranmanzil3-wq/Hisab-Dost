@@ -937,23 +937,131 @@ if(!(await showDeleteConfirm("Kya ye record delete karna hai?")))return;
  catch(e){alert(friendlyError(e))}
 }
 
+function showEditForm(r) {
+  return new Promise(resolve => {
+    const isQist = r.type === "qist";
+    const overlay = document.createElement("div");
+
+    Object.assign(overlay.style, {
+      position: "fixed",
+      inset: "0",
+      background: "rgba(0,0,0,.78)",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      zIndex: "100001",
+      padding: "15px"
+    });
+
+    const box = document.createElement("div");
+    box.style.cssText = `
+      width:100%;max-width:360px;max-height:90vh;overflow-y:auto;
+      background:linear-gradient(135deg,#101b35,#172c48);
+      border:1px solid #00eaff;border-radius:22px;padding:22px;
+      color:white;box-shadow:0 0 28px rgba(0,234,255,.45);
+    `;
+
+    box.innerHTML = `
+      <div style="font-size:34px;text-align:center;">✏️</div>
+      <h3 style="color:#00eaff;text-align:center;">Edit Record</h3>
+
+      <label style="color:#00eaff;">${isQist ? "Qist Name" : "Description"}</label>
+      <input id="editTitle" value="${String(isQist ? r.name : r.title || "").replace(/&/g,"&amp;").replace(/"/g,"&quot;")}"
+        style="width:100%;box-sizing:border-box;padding:12px;margin:7px 0 15px;border-radius:12px;border:1px solid #00eaff;background:#0b1830;color:white;">
+
+      ${isQist ? `
+        <label style="color:#00eaff;">Total Payable Amount</label>
+        <input id="editTotal" type="number" value="${r.total}"
+          style="width:100%;box-sizing:border-box;padding:12px;margin:7px 0 15px;border-radius:12px;border:1px solid #00eaff;background:#0b1830;color:white;">
+
+        <label style="color:#00eaff;">Monthly Amount</label>
+        <input id="editMonthly" type="number" value="${r.monthly||0}"
+          style="width:100%;box-sizing:border-box;padding:12px;margin:7px 0 15px;border-radius:12px;border:1px solid #00eaff;background:#0b1830;color:white;">
+
+        <label style="color:#00eaff;">Next Due Date</label>
+        <input id="editDue" type="date" value="${r.dueDate||""}"
+          style="width:100%;box-sizing:border-box;padding:12px;margin:7px 0 15px;border-radius:12px;border:1px solid #00eaff;background:#0b1830;color:white;">
+      ` : `
+        <label style="color:#00eaff;">Amount</label>
+        <input id="editAmount" type="number" value="${r.amount}"
+          style="width:100%;box-sizing:border-box;padding:12px;margin:7px 0 15px;border-radius:12px;border:1px solid #00eaff;background:#0b1830;color:white;">
+      `}
+
+      <p id="editError" style="color:#ff6685;font-size:13px;"></p>
+
+      <div style="display:flex;gap:12px;">
+        <button id="editSave" style="flex:1;background:linear-gradient(135deg,#00eaff,#008cff);color:#071426;border:0;padding:13px;border-radius:12px;font-weight:bold;">Save Changes</button>
+        <button id="editCancel" style="flex:1;background:#263852;color:white;border:1px solid #66809c;padding:13px;border-radius:12px;">Cancel</button>
+      </div>
+    `;
+
+    overlay.appendChild(box);
+    document.body.appendChild(overlay);
+
+    box.querySelector("#editCancel").onclick = () => {
+      overlay.remove();
+      resolve(null);
+    };
+
+    box.querySelector("#editSave").onclick = () => {
+      const title = box.querySelector("#editTitle").value.trim();
+      let data;
+
+      if (isQist) {
+        const total = Number(box.querySelector("#editTotal").value);
+        const monthly = Number(box.querySelector("#editMonthly").value);
+        const dueDate = box.querySelector("#editDue").value;
+
+        if (!title || !Number.isFinite(total) || total < (r.paidTotal||0) ||
+            !Number.isFinite(monthly) || monthly < 0) {
+          box.querySelector("#editError").textContent = "Valid details enter karo.";
+          return;
+        }
+
+        data = {name:title,total,monthly,dueDate};
+      } else {
+        const amount = Number(box.querySelector("#editAmount").value);
+
+        if (!title || !Number.isFinite(amount) || amount <= 0) {
+          box.querySelector("#editError").textContent = "Valid details enter karo.";
+          return;
+        }
+
+        data = {title,amount};
+      }
+
+      overlay.remove();
+      resolve(data);
+    };
+  });
+}
 async function editRecord(id){
- const r=records.find(x=>x.id===id);if(!r)return;
- if(r.type==="qist"){
-  const name=prompt("Qist name",r.name);if(name===null)return;
-  const total=Number(prompt("Total payable amount",r.total));
-  const monthlyRaw=prompt("Usual monthly amount (optional; 0 if none)",r.monthly||0);
-  if(monthlyRaw===null)return;
-  const monthly=Number(monthlyRaw);
-  const dueDate=prompt("Next due date (YYYY-MM-DD; blank if none)",r.dueDate||"");
-  if(dueDate===null)return;
-  if(!name.trim()||total<(r.paidTotal||0)||monthly<0||!Number.isFinite(monthly)){alert("Invalid details.");return}
-  await recordsRef().doc(id).update({name,total,monthly,dueDate:dueDate.trim(),updatedAt:serverTime()});
- }else{
-  const title=prompt("Description",r.title);if(title===null)return;
-  const amount=Number(prompt("Amount",r.amount));
-  if(!title.trim()||amount<=0){alert("Invalid details.");return}
-  await recordsRef().doc(id).update({title,amount,updatedAt:serverTime()});
+ const r=records.find(x=>x.id===id);
+ if(!r)return;
+
+ const data=await showEditForm(r);
+ if(!data)return;
+
+ try{
+  if(r.type==="qist"){
+   await recordsRef().doc(id).update({
+    name:data.name,
+    total:data.total,
+    monthly:data.monthly,
+    dueDate:data.dueDate,
+    updatedAt:serverTime()
+   });
+  }else{
+   await recordsRef().doc(id).update({
+    title:data.title,
+    amount:data.amount,
+    updatedAt:serverTime()
+   });
+  }
+
+  showSuccess("Updated Successfully!","Your record has been updated.");
+ }catch(e){
+  alert(friendlyError(e));
  }
 }
 
