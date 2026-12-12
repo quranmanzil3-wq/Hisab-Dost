@@ -147,6 +147,40 @@ hr{border:0;border-top:1px solid #293b59;margin:16px 0}
   transform: scale(1.15);
   filter: drop-shadow(0 0 9px rgba(0, 225, 255, 0.9));
 }
+.success-toast {
+  position: fixed;
+  top: 25px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-30px);
+  background: linear-gradient(135deg, #101b35, #172c48);
+  border: 1px solid #00eaff;
+  border-radius: 18px;
+  padding: 18px 22px;
+  width: 85%;
+  max-width: 340px;
+  color: white;
+  text-align: center;
+  z-index: 99999;
+  box-shadow: 0 0 20px rgba(0,234,255,.45);
+  animation: successPop .45s ease forwards;
+}
+
+.success-toast h3 {
+  color: #00eaff;
+  margin: 5px 0 8px;
+}
+
+.success-toast p {
+  margin: 0;
+  font-size: 13px;
+  color: #d5eaff;
+}
+
+@keyframes successPop {
+  to {
+    transform: translateX(-50%) translateY(0);
+  }
+}
 </style>
 </head>
 
@@ -679,7 +713,27 @@ function recordsRef(){
  return db.collection("families").doc(familyId).collection("records");
 }
 
-async function addEntry(){
+function showSuccess(title, message) {
+  const old = document.querySelector(".success-toast");
+  if (old) old.remove();
+
+  const toast = document.createElement("div");
+  toast.className = "success-toast";
+  toast.innerHTML = `
+    <div style="font-size:38px;">✨</div>
+    <h3>${title}</h3>
+    <p>${message}</p>
+  `;
+
+  document.body.appendChild(toast);
+
+  setTimeout(() => {
+    toast.style.opacity = "0";
+    toast.style.transition = "opacity .4s ease";
+    setTimeout(() => toast.remove(), 400);
+  }, 2500);
+}
+ async function addEntry(){
  const title=$("entryTitle").value.trim();
  const amount=Number($("entryAmount").value);
  const date=$("entryDate").value;
@@ -691,7 +745,7 @@ async function addEntry(){
    ownerUid:currentUser.uid,createdAt:serverTime()
   });
   $("entryTitle").value="";$("entryAmount").value="";
-  alert("Entry cloud mein save ho gayi!");
+ showSuccess("Entry Successfully Saved!", "Your expense record is safely saved in the cloud.");
   go("dashboard");
  }catch(e){alert(friendlyError(e))}
 }
@@ -709,7 +763,7 @@ async function addQist(){
    paidTotal:0,payments:[],ownerUid:currentUser.uid,createdAt:serverTime()
   });
   ["qName","qTotal","qMonthly","qDue"].forEach(x=>$(x).value="");
-  alert("Qist account add ho gaya!");
+ showSuccess("Qist Added Successfully!", "Your installment account has been saved.");
  }catch(e){alert(friendlyError(e))}
 }
 
@@ -741,7 +795,7 @@ async function payQist(id){
    const payRef=recordsRef().doc(paymentId);
    tx.set(payRef,{type:"qistPayment",title:latest.name+" payment",amount,date,paymentMethod,qistId:id,ownerUid:currentUser.uid,createdAt:serverTime()});
   });
-  alert("Qist payment record ho gayi!");
+showSuccess("Payment Successful!", "Your installment payment has been recorded.");
  }catch(e){alert(friendlyError(e))}
 }
 
@@ -905,7 +959,7 @@ async function addSavingsEntry(){
  try{
   await recordsRef().add({type,title,amount,date,paymentMethod,ownerUid:currentUser.uid,createdAt:serverTime()});
   $("savingTitle").value="";$("savingAmount").value="";
-  alert(type==="savingsDeposit"?"Savings jama ho gayi!":"Savings se withdrawal record ho gaya!");
+ showSuccess(   type==="savingsDeposit" ? "Savings Deposited!" : "Withdrawal Successful!",   type==="savingsDeposit" ? "Your savings deposit has been recorded." : "Your savings withdrawal has been recorded." );
  }catch(e){alert(friendlyError(e))}
 }
 
