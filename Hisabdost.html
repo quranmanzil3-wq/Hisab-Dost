@@ -103,11 +103,19 @@ input::placeholder{color:#7283a3}
 hr{border:0;border-top:1px solid #293b59;margin:16px 0}
 @media(min-width:600px){main{padding:0 22px}.grid{gap:14px}}
 .nav-icon {
-  width: 24px;
-  height: 24px;
+  width: 30px;
+  height: 30px;
   object-fit: contain;
   display: block;
   margin: 0 auto;
+  border-radius: 50%;
+  filter: drop-shadow(0 0 5px rgba(0, 225, 255, 0.55));
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+.nav-item:active .nav-icon {
+  transform: scale(1.15);
+  filter: drop-shadow(0 0 9px rgba(0, 225, 255, 0.9));
 }
 </style>
 </head>
