@@ -804,24 +804,118 @@ async function addQist(){
  showSuccess("Qist Added Successfully!", "Your installment account has been saved.");
  }catch(e){alert(friendlyError(e))}
 }
+function showPaymentForm(q, remaining) {
+  return new Promise(resolve => {
+    const overlay = document.createElement("div");
 
+    Object.assign(overlay.style, {
+      position: "fixed",
+      inset: "0",
+      background: "rgba(0,0,0,.78)",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      zIndex: "100001",
+      padding: "15px"
+    });
+
+    const box = document.createElement("div");
+    box.style.cssText = `
+      width:100%;
+      max-width:360px;
+      background:linear-gradient(135deg,#101b35,#172c48);
+      border:1px solid #00eaff;
+      border-radius:22px;
+      padding:22px;
+      color:white;
+      box-shadow:0 0 28px rgba(0,234,255,.45);
+      font-family:inherit;
+    `;
+
+    box.innerHTML = `
+      <div style="font-size:36px;text-align:center;">💳</div>
+      <h3 style="color:#00eaff;text-align:center;margin:8px 0 5px;">
+        Pay Installment
+      </h3>
+      <p style="text-align:center;color:#b9d8ed;font-size:13px;">
+        Remaining: ${money(remaining)}
+      </p>
+
+      <label style="display:block;margin-top:18px;color:#00eaff;">Payment Amount</label>
+      <input id="payAmount" type="number" min="1" max="${remaining}"
+        value="${Math.min(q.monthly>0?q.monthly:remaining,remaining)}"
+        style="width:100%;box-sizing:border-box;padding:13px;margin-top:7px;
+        border-radius:12px;border:1px solid #00eaff;background:#0b1830;
+        color:white;font-size:16px;">
+
+      <label style="display:block;margin-top:15px;color:#00eaff;">Payment Date</label>
+      <input id="payDate" type="date" value="${localDate()}"
+        style="width:100%;box-sizing:border-box;padding:13px;margin-top:7px;
+        border-radius:12px;border:1px solid #00eaff;background:#0b1830;
+        color:white;font-size:15px;">
+
+      <label style="display:block;margin-top:15px;color:#00eaff;">Payment Method</label>
+      <select id="payMethod"
+        style="width:100%;box-sizing:border-box;padding:13px;margin-top:7px;
+        border-radius:12px;border:1px solid #00eaff;background:#0b1830;
+        color:white;font-size:15px;">
+        <option value="Cash">Cash</option>
+        <option value="Bank Transfer">Bank Transfer</option>
+      </select>
+
+      <p id="payError" style="color:#ff6685;font-size:13px;min-height:18px;"></p>
+
+      <div style="display:flex;gap:12px;margin-top:12px;">
+        <button id="payConfirm"
+          style="flex:1;background:linear-gradient(135deg,#00eaff,#008cff);
+          color:#071426;border:0;padding:13px;border-radius:12px;font-weight:bold;">
+          Confirm Payment
+        </button>
+        <button id="payCancel"
+          style="flex:1;background:#263852;color:white;border:1px solid #66809c;
+          padding:13px;border-radius:12px;">
+          Cancel
+        </button>
+      </div>
+    `;
+
+    overlay.appendChild(box);
+    document.body.appendChild(overlay);
+
+    box.querySelector("#payCancel").onclick = () => {
+      overlay.remove();
+      resolve(null);
+    };
+
+    box.querySelector("#payConfirm").onclick = () => {
+      const amount = Number(box.querySelector("#payAmount").value);
+      const date = box.querySelector("#payDate").value;
+      const paymentMethod = box.querySelector("#payMethod").value;
+      const error = box.querySelector("#payError");
+
+      if (!Number.isFinite(amount) || amount <= 0 || amount > remaining) {
+        error.textContent = "Valid amount enter karo.";
+        return;
+      }
+
+      if (!date) {
+        error.textContent = "Payment date select karo.";
+        return;
+      }
+
+      overlay.remove();
+      resolve({amount, date, paymentMethod});
+    };
+  });
+}
 async function payQist(id){
  const q=records.find(r=>r.id===id);if(!q)return;
  const remaining=q.total-(q.paidTotal||0);
  if(remaining<=0){alert("Ye qist pehle hi complete ho chuki hai.");return}
- const raw=prompt("Payment amount enter karo. Remaining: "+money(remaining),String(Math.min(q.monthly>0?q.monthly:remaining,remaining)));
- if(raw===null)return;
- const amount=Number(raw);
- if(amount<=0||amount>remaining){alert("Valid amount enter karo.");return}
- const date=prompt("Payment date (YYYY-MM-DD). Purani date bhi enter kar sakte ho:",localDate());
- if(date===null)return;
- if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){alert("Date YYYY-MM-DD format mein enter karo.");return}
- const method=prompt("Payment method likho: Cash ya Bank Transfer","Cash");
- if(method===null)return;
- const normalizedMethod=method.trim().toLowerCase();
- if(normalizedMethod!=="cash"&&normalizedMethod!=="bank transfer"){alert("Sirf Cash ya Bank Transfer enter karo.");return}
- const paymentMethod=normalizedMethod==="bank transfer"?"Bank Transfer":"Cash";
- const paymentId=recordsRef().doc().id;
+ const paymentDetails=await showPaymentForm(q,remaining);
+ if(!paymentDetails)return;
+
+ const {amount,date,paymentMethod}=paymentDetails;const paymentId=recordsRef().doc().id;
  const payment={paymentId,amount,date,paymentMethod,paidBy:currentUser.uid};
  try{
   await db.runTransaction(async tx=>{
